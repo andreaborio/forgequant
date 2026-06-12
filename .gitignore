@@ -26,3 +26,7 @@ venv/
 
 # UI run logs (repo-root only; bench/runs/ provenance IS tracked)
 /runs/
+
+# Working docs (session notes / article drafts — local only, never committed)
+HANDOFF.md
+substack-post*.md

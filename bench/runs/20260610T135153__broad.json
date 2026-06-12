@@ -1,0 +1,55 @@
+{
+  "created": "2026-06-10T13:51:53",
+  "selection": "broad",
+  "keys": [
+    "mmlu_pro",
+    "supergpqa",
+    "humaneval",
+    "medxpertqa",
+    "truthfulqa"
+  ],
+  "benchy_dir": "/Users/chinaski/Beep/forgequant/benchy",
+  "benchy_api": 1,
+  "answers": false,
+  "mix": null,
+  "cap": 300,
+  "mode": "both",
+  "sources": {
+    "mmlu_pro": {
+      "rows_file": "/Users/chinaski/Beep/forgequant/benchy/data/mmlu_pro.jsonl",
+      "sha": "016520c3eccc",
+      "upstream_sha": "b189ec765aa7ed75c8acfea42df31fdae71f97be"
+    },
+    "supergpqa": {
+      "rows_file": "/Users/chinaski/Beep/forgequant/benchy/data/supergpqa.jsonl",
+      "sha": "03caace146d5",
+      "upstream_sha": "4430d4458112c7d4497fdcf94d7cc223313d6acf"
+    },
+    "humaneval": {
+      "rows_file": "/Users/chinaski/Beep/forgequant/benchy/data/humaneval.jsonl",
+      "sha": "3c1ef3a5c519",
+      "upstream_sha": "7dce6050a7d6d172f3cc5c32aa97f52fa1a2e544"
+    },
+    "medxpertqa": {
+      "rows_file": "/Users/chinaski/Beep/forgequant/benchy/data/medxpertqa.jsonl",
+      "sha": "183ff1886ea5",
+      "upstream_sha": "7e7c465a68eb2b866926bfa59c8c9d17a8daba65"
+    },
+    "truthfulqa": {
+      "rows_file": "/Users/chinaski/Beep/forgequant/benchy/data/truthfulqa.jsonl",
+      "sha": "60153a3fa771",
+      "upstream_sha": "741b8276f2d1982aa3d5b832d3ee81ed3b896490"
+    }
+  },
+  "prompts": 2728,
+  "corpus": "/Users/chinaski/BEEP/ds4-models/general-baseline_corpus.txt",
+  "corpus_bytes": 2816982,
+  "corpus_sha": "a424e5e0fcff",
+  "per_file": {
+    "mmlu_pro.jsonl": 600,
+    "supergpqa.jsonl": 600,
+    "humaneval.jsonl": 328,
+    "medxpertqa.jsonl": 600,
+    "truthfulqa.jsonl": 600
+  }
+}
