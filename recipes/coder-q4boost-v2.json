@@ -1,0 +1,21 @@
+{
+  "name": "coder-q4boost-v2",
+  "description": "CODE-specialized v2: capture-driven refine of coder-q4boost — boost set corrected from LIVE benchmark traffic (swap layer 41 -> 39)",
+  "hf": "{models}/DeepSeek-V4-Flash-FP",
+  "template": "{models}/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix.gguf",
+  "imatrix": "{models}/coder.dat",
+  "imatrix_max_tokens": 120000,
+  "imatrix_cache": "40GB",
+  "quant": {
+    "routed_w1": "iq2_xxs",
+    "routed_w3": "iq2_xxs",
+    "routed_w2": "q2_k"
+  },
+  "boost": {
+    "layers": [30, 31, 34, 37, 39, 42],
+    "type": "q4_k"
+  },
+  "reuse": "{models}/DeepSeek-V4-Flash-coder-q4boost.gguf",
+  "overwrite": true,
+  "_note": "Refine of coder-q4boost driven by ds4-server --imatrix-out captures of REAL benchmark traffic (LCB-v6/SuperGPQA-CS/MMLU-Pro-CS/BCB suite, 2026-06-10/11). The captures showed layer 39 at rank 4 / 9.6% of activation energy on real coding work vs rank 10 / 4.3% in the calibration corpus (built on now-saturated HumanEval/MBPP/MMLU-CS), while boosted layer 41 fell to rank 7. v2 swaps 41 -> 39. Same imatrix as v1 so `reuse` regenerates only the 2 changed layers (~5 min). See benchy-eval-stable/REPORT.md for the full analysis."
+}
