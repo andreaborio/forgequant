@@ -29,4 +29,6 @@ venv/
 
 # Working docs (session notes / article drafts — local only, never committed)
 HANDOFF.md
+HANDOFF_*.md
+RESEARCH_*.md
 substack-post*.md
