@@ -36,9 +36,11 @@ verbatim from `template`. Extra keys:
                   calibrate the imatrix on real, non-saturated benchmarks fetched
                   from benchy — the corpus is built automatically before `imatrix`
   "boost":        {"layers": "37-42" | [37,42] | "auto:6", "type": "q4_k",
-                   "families": ["w1","w2","w3"]}   per-layer expert upcast, expands
-                  to --tensor-type overrides; "auto:N" picks the N hottest layers
-                  from the recipe's imatrix (run `imatrix`/`capture` first)
+                   "families": ["w1","w2","w3"], "mode": "energy"|"contrast"|"sensitivity"}
+                  per-layer expert upcast, expands to --tensor-type overrides; "auto:N"
+                  picks N layers from the recipe's imatrix (run `imatrix`/`capture` first):
+                  energy=hottest, contrast=most domain-distinctive vs `baseline`,
+                  sensitivity=highest Hessian-trace (MoPEQ, where quantizing costs most)
   "reuse":        "{models}/DeepSeek-V4-Flash-coder-iq2.gguf"   copy byte-identical
                   tensors from a prior build (same hf+imatrix) instead of regenerating —
                   only changed (e.g. boosted) tensors are quantized. Missing prior or a
@@ -120,8 +122,8 @@ def load_recipe(arg):
         if not b.get("type"): die("boost needs a `type` (e.g. q4_k)")
         check_type(b["type"], "boost.type")
         if "layers" not in b: die("boost needs `layers` (e.g. \"37-42\" or \"auto:6\")")
-        if b.get("mode") not in (None, "energy", "contrast"):
-            die("boost.mode must be 'energy' (default) or 'contrast'")
+        if b.get("mode") not in (None, "energy", "contrast", "sensitivity"):
+            die("boost.mode must be 'energy' (default), 'contrast', or 'sensitivity'")
         if b.get("mode") == "contrast":
             b["baseline"] = resolve(b.get("baseline"), r["name"])
             if not b["baseline"]:
@@ -164,6 +166,12 @@ def resolve_boost_layers(r, b):
     mode 'contrast': the layers this domain's imatrix uses most DIFFERENTLY from a baseline —
     i.e. the domain-distinctive layers, not the generally-hot ones."""
     spec = b["layers"]
+    if b.get("mode") == "sensitivity" and isinstance(spec, str) and spec.startswith("auto:"):
+        n = int(spec.split(":", 1)[1])
+        if not r.get("imatrix") or not os.path.exists(r.get("imatrix") or ""):
+            die("sensitivity boost 'auto:N' needs the recipe's imatrix — run `imatrix`/`capture` first")
+        stats = forge_imatrix.cached_stats(r["imatrix"])
+        return _check_range(sorted(stats["sens_layers"][:n]))
     if b.get("mode") == "contrast" and isinstance(spec, str) and spec.startswith("auto:"):
         n = int(spec.split(":", 1)[1])
         if not r.get("imatrix") or not os.path.exists(r.get("imatrix") or ""):

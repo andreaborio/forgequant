@@ -1,0 +1,22 @@
+{
+  "name": "coder-q4boost-sens",
+  "description": "CODE-specialized: boost layers chosen by MoPEQ Hessian-trace SENSITIVITY (not activation energy/contrast). Same bit budget as v1/v2, only the layer-selection signal differs.",
+  "hf": "{models}/DeepSeek-V4-Flash-FP",
+  "template": "{models}/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix.gguf",
+  "imatrix": "{models}/coder.dat",
+  "imatrix_max_tokens": 120000,
+  "imatrix_cache": "40GB",
+  "quant": {
+    "routed_w1": "iq2_xxs",
+    "routed_w3": "iq2_xxs",
+    "routed_w2": "q2_k"
+  },
+  "boost": {
+    "layers": "auto:6",
+    "mode": "sensitivity",
+    "type": "q4_k"
+  },
+  "reuse": "{models}/DeepSeek-V4-Flash-coder-iq2.gguf",
+  "overwrite": true,
+  "_note": "MoPEQ (arXiv:2509.02512) experiment: the held-out test killed the energy/contrast-ranked refine (b=16 c=16 p=1.000). This recipe changes ONLY the boost-layer ranking signal, from activation energy to Hessian-trace sensitivity (forge_imatrix.sensitivity_layers, the count-normalized second moment in coder.dat as a diagonal-Hessian proxy, weighted by per-family column count). Resolved set from coder.dat: [30, 34, 36, 37, 41, 42] (energy gives [30,31,34,37,41,42]; v2 contrast shipped [30,31,34,37,39,42]). HONEST CAVEAT: at the per-LAYER granularity the boost expresses, sensitivity lands one layer off energy (36 in, 31 out), so as a standalone A/B this is a weak test of MoPEQ -- the paper's real lever is PER-EXPERT bit allocation, which the per-layer --tensor-type boost cannot express without per-expert targeting in the quantizer. reuse: coder-iq2.gguf (the unboosted iq2 base) regenerates only the 6 boosted layers; if it is not on disk, rebuild it or point reuse at coder-q4boost-v2.gguf (also valid: regenerates the symmetric-difference layers {31,39}->iq2, {36,41}->q4). Gate on the pre-registered held-out harness (RUNBOOK_HELDOUT_AWS.md / run_heldout_local.sh)."
+}

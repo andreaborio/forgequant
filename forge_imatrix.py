@@ -136,16 +136,30 @@ def analyze(dat, n_experts=256):
             for i, val in enumerate(per):
                 combined[i] += val / mx
         le = sum(sum(per) for per in fams.values())
+        # Hessian-trace sensitivity proxy (MoPEQ, arXiv:2509.02512): the count-normalized
+        # second moment in the .dat is a diagonal-Hessian element H_ii = E[x_i^2]. `le`
+        # (energy) sums the per-EXPERT column MEAN, which divides the column dimension out;
+        # the trace is the SUM over columns, i.e. families[fam] (n_cols) * sum-of-means.
+        # This weights each expert family by its parameter count along the contracted axis
+        # (w1/w3: n_embd=4096 cols, w2: n_ff_exp=2048), which is what a fixed relative
+        # weight-quant error costs at the output. Ranking by trace, not energy, allocates
+        # the boost where quantizing hurts most rather than where activation is merely
+        # most intense. Caveat: the .dat is count-normalized, so this is per-routing-event
+        # trace, not frequency-weighted (the same limitation `energy` already carries, so
+        # an energy-vs-sensitivity A/B isolates the ranking signal cleanly).
+        le_trace = sum(families[fam] * sum(per) for fam, per in fams.items())
         active = sum(1 for c in combined if c > 0.0)
         top = sorted(enumerate(combined), key=lambda t: -t[1])[:16]
-        layer_rows.append({"layer": layer, "energy": le, "active": active,
-                           "combined": combined, "top_experts": top})
+        layer_rows.append({"layer": layer, "energy": le, "le_trace": le_trace,
+                           "active": active, "combined": combined, "top_experts": top})
         total += le
+    total_trace = sum(r["le_trace"] for r in layer_rows)
     for row in layer_rows:
         row["share"] = row["energy"] / total if total else 0.0
+        row["sens_share"] = row["le_trace"] / total_trace if total_trace else 0.0
     return {"n_layers": n_layers, "n_experts": n_experts, "dataset": dat.get("dataset"),
             "families": families, "energy": energy, "layers": layer_rows,
-            "total_energy": total, "path": dat.get("path")}
+            "total_energy": total, "total_trace": total_trace, "path": dat.get("path")}
 
 
 def hot_layers(stats, n):
@@ -156,6 +170,17 @@ def hot_layers(stats, n):
 def suggest_boost(stats, n):
     """Suggest n layers to upcast, as a sorted layer-id list."""
     return sorted(r["layer"] for r in hot_layers(stats, n))
+
+
+def sensitivity_layers(stats, n):
+    """Top-n layers by Hessian-trace sensitivity (where quantizing costs most output error,
+    not where activation is merely most intense). See the le_trace note in analyze()."""
+    return sorted(stats["layers"], key=lambda r: -r["le_trace"])[:n]
+
+
+def suggest_boost_sensitivity(stats, n):
+    """Suggest n layers to upcast, ranked by sensitivity (MoPEQ), as a sorted layer-id list."""
+    return sorted(r["layer"] for r in sensitivity_layers(stats, n))
 
 
 def diff(stats_a, stats_b):
@@ -304,6 +329,7 @@ def to_json(stats, top=16):
     for r in stats["layers"]:
         mx = max(r["combined"]) or 1.0
         layers.append({"layer": r["layer"], "share": round(r["share"], 5),
+                       "sens_share": round(r.get("sens_share", 0.0), 5),
                        "active": r["active"],
                        "heat": [round(v / mx, 3) for v in r["combined"]],
                        "top_experts": [[e, round(v, 4)] for e, v in r["top_experts"][:top]]})
@@ -320,7 +346,9 @@ def cached_stats(path, n_experts=256):
     """
     st = os.stat(path)
     cache = path + ".fqstats.json"
-    src = [st.st_size, int(st.st_mtime), n_experts]
+    # cache schema version: bump when to_json/ranking output changes so stale caches
+    # (e.g. pre-sensitivity) are transparently regenerated. v2 added sens_layers/sens_share.
+    src = [st.st_size, int(st.st_mtime), n_experts, "v2"]
     if os.path.exists(cache):
         try:
             c = json.load(open(cache))
@@ -331,6 +359,7 @@ def cached_stats(path, n_experts=256):
     stats = analyze(load_dat(path), n_experts)
     c = to_json(stats)
     c["hot_layers"] = [r["layer"] for r in sorted(stats["layers"], key=lambda r: -r["energy"])]
+    c["sens_layers"] = [r["layer"] for r in sorted(stats["layers"], key=lambda r: -r["le_trace"])]
     c["_src"] = src
     try:
         with open(cache, "w") as f:
@@ -425,7 +454,9 @@ def main(argv):
         return
     print(heatmap(stats))
     hot = hot_layers(stats, a.top)
-    print(f"\nhot layers (energy): {[r['layer'] for r in hot]}")
+    sens = sensitivity_layers(stats, a.top)
+    print(f"\nhot layers (energy):      {sorted(r['layer'] for r in hot)}")
+    print(f"hot layers (sensitivity): {sorted(r['layer'] for r in sens)}  (MoPEQ Hessian-trace)")
     delta = boost_size_delta(stats, [r["layer"] for r in hot], "iq2_xxs", "q4_k")
     print(f"boost {a.top} layers iq2_xxs→q4_k ≈ +{delta / 1e9:.1f} GB")
 
