@@ -1,13 +1,13 @@
 # bench/ — benchmark-driven calibration
 
 forgequant calibrates a domain imatrix on the questions a domain *expert* actually
-faces. The benchmarks come from **benchy** (vendored as the `../benchy` submodule),
-which is the single source of truth: a registry of real, non-saturated evals fetched
-live from the HuggingFace datasets-server. forgequant never re-implements or
+faces. The benchmarks come from **benchy** (github.com/andreaborio/benchy, a separate
+project), which is the single source of truth: a registry of real, non-saturated evals
+fetched live from the HuggingFace datasets-server. forgequant never re-implements or
 redistributes a benchmark — it fetches from benchy and renders.
 
 ```sh
-git submodule update --init                       # pull benchy in (first time)
+# point forge_bench at a benchy checkout: clone to ./benchy, or set $BENCHY_DIR
 python3 forge_bench.py list                        # the registry (current vs saturated)
 python3 forge_bench.py bundles                      # domain bundles
 python3 forge_bench.py fetch code                    # cache HumanEval+MBPP+MMLU-CS rows

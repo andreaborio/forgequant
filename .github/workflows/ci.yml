@@ -1,7 +1,7 @@
 name: ci
 
-# forgequant's own code is stdlib-only and does not need ds4, models, or the benchy
-# submodule to run its tests — so CI is fully hermetic: byte-compile every module and
+# forgequant's own code is stdlib-only and does not need ds4, models, or a benchy
+# checkout to run its tests — so CI is fully hermetic: byte-compile every module and
 # run the unit suite (the .dat imatrix parser, corpus renderer, recipe loader, and UI
 # path-traversal guards). The numpy job exercises the optional fast aggregation path.
 

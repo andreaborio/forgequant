@@ -22,4 +22,4 @@
 
 ## Notes for reviewers
 
-<!-- Anything non-obvious: a tricky edge case, a benchy submodule bump, a manifest format change, etc. -->
+<!-- Anything non-obvious: a tricky edge case, a benchy version bump, a manifest format change, etc. -->

@@ -48,17 +48,20 @@ need a built ds4 checkout (provides `ds4`, `ds4-server` and
 `gguf-tools/deepseek4-quantize`), the FP model source, and a template GGUF.
 
 ```sh
-git clone --recursive https://github.com/andreaborio/forgequant.git   # --recursive pulls benchy
-# already cloned? grab the benchy submodule:
-git submodule update --init
+git clone https://github.com/andreaborio/forgequant.git
 
 export DS4_DIR=~/BEEP/ds4               # your ds4 checkout (default ~/ds4)
 export MODELS_DIR=~/BEEP/ds4-models     # models/imatrices ({models} in recipes)
 ```
 
-`benchy` (the benchmark source) is vendored as a git submodule, so a recursive
-clone is self-contained. `git submodule update --remote benchy` bumps it to
-benchy's latest registry.
+The benchmark-calibration features (the `bench` command/block) additionally need
+**benchy** (github.com/andreaborio/benchy), a separate project. Clone it beside
+forgequant (`./benchy`) or anywhere and point `$BENCHY_DIR` at it:
+
+```sh
+git clone https://github.com/andreaborio/benchy.git    # ./benchy, or:
+export BENCHY_DIR=~/path/to/benchy
+```
 
 ## Use
 
@@ -98,13 +101,12 @@ graceful stop: forgequant waits for ds4-server to flush its final snapshot.
 ## Calibrating on real benchmarks (via benchy)
 
 Calibrate a domain imatrix on the questions a domain *expert* actually faces.
-Benchmarks come from **benchy** (github.com/andreaborio/benchy), vendored as a git
-submodule so everyone who clones forgequant gets the same source — a registry of
-real, **non-saturated** evals (MMLU-Pro, SuperGPQA, HumanEval, MBPP, MedXpertQA,
-MedQA, …) fetched live from the HuggingFace datasets-server and normalized.
+Benchmarks come from **benchy** (github.com/andreaborio/benchy), a separate project —
+a registry of real, **non-saturated** evals (MMLU-Pro, SuperGPQA, HumanEval, MBPP,
+MedXpertQA, MedQA, …) fetched live from the HuggingFace datasets-server and normalized.
 
 ```sh
-git submodule update --init                  # first time: pull benchy in
+# point forgequant at a benchy checkout: clone to ./benchy, or set $BENCHY_DIR
 python3 forgequant.py bench list             # the registry (current vs saturated)
 python3 forgequant.py bench bundles          # domain bundles: code / medical / reasoning / …
 python3 forgequant.py bench corpus code -o bench/corpora/code.txt --answers --mix reasoning

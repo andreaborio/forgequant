@@ -22,7 +22,7 @@ forgequant's own code needs nothing but Python ≥ 3.8 — no install, no third-
 deps. You can run the tests on a fresh clone:
 
 ```sh
-git clone --recursive https://github.com/andreaborio/forgequant.git
+git clone https://github.com/andreaborio/forgequant.git
 cd forgequant
 make check        # == compileall (syntax) + test_forge.py
 ```
@@ -35,11 +35,12 @@ export DS4_DIR=~/ds4            # ds4 checkout: gguf-tools/deepseek4-quantize, t
 export MODELS_DIR=~/ds4-models  # FP source, template GGUF, imatrices, outputs ({models} in recipes)
 ```
 
-The `benchy` benchmark registry is vendored as a git submodule:
+The benchmark-calibration features need **benchy** (github.com/andreaborio/benchy), a
+separate project. Clone it beside forgequant (`./benchy`) or set `$BENCHY_DIR`:
 
 ```sh
-git submodule update --init benchy          # first time (or: make submodule)
-git submodule update --remote benchy        # bump to benchy's latest registry
+git clone https://github.com/andreaborio/benchy.git    # ./benchy, or: export BENCHY_DIR=...
+make benchy                                            # clones to ./benchy if missing
 ```
 
 ## Tests

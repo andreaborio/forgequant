@@ -19,10 +19,9 @@ This project does not yet tag releases, so everything to date lives under
 - **Activation-path tooling** — `paths` (per-layer/per-expert heatmap), `suggest`
   (boost proposal + size delta), `.dat` energy aggregation, and benchmark-calibrated
   imatrices. _(2026-06-09)_
-- **benchy as a pinned, contract-based dependency** — vendored git submodule, addressed
-  only through `benchy/api.py` (`API_VERSION`); `benchmarks.lock.json` pins each
-  benchmark to an upstream dataset commit + content hash, with a legacy fallback when
-  `api.py` is absent. _(2026-06-10)_
+- **benchy as a pinned, contract-based dependency** — addressed only through benchy's
+  `api.py` (`API_VERSION`); `benchmarks.lock.json` pins each benchmark to an upstream
+  dataset commit + content hash, with a legacy fallback when `api.py` is absent. _(2026-06-10)_
 - **`reuse` — incremental re-quantize** — copy byte-identical unchanged tensors from a
   prior build with the same imatrix; regenerate only the boosted layers (~85% less
   work), via ds4's `deepseek4-quantize --reuse`. _(2026-06-10)_
@@ -41,6 +40,10 @@ This project does not yet tag releases, so everything to date lives under
 
 ### Changed
 
+- **benchy is now an external dependency, not a vendored git submodule.** forgequant
+  locates it via `$BENCHY_DIR`, else a `./benchy` checkout, else `~/benchy` — keeping
+  the tree free of an embedded clone of another repo. The `api.py` contract and the
+  fallback search order are unchanged.
 - Working docs (`HANDOFF*`, `RESEARCH_*`, `substack-post*`, held-out runbooks) kept
   local-only via `.gitignore`; benchmark-calibration provenance under `bench/runs/`
   is tracked. _(2026-06-13)_

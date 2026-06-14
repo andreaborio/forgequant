@@ -55,7 +55,7 @@ and never run ds4.
 | [`forgequant.py`](forgequant.py) | The CLI and orchestrator. Loads/validates recipes, resolves path templates, builds every ds4 command, runs subprocesses, writes manifests. | **yes** — the entry point |
 | [`forge_imatrix.py`](forge_imatrix.py) | Reads & analyzes ds4's `.dat` imatrix format. Energy/sensitivity/contrast aggregation, hot-layer ranking, boost suggestion, terminal heatmaps, boost size-delta estimates, JSON export for the UI. | yes (standalone analyzer) |
 | [`forge_corpus.py`](forge_corpus.py) | Renders raw prompts / chat histories / benchmark rows into a DeepSeek-V4-templated calibration corpus (mirrors `ds4_server.c`'s prompt rendering). `think`/`nothink` modes, gold-answer turns, domain mixing. | yes (standalone renderer) |
-| [`forge_bench.py`](forge_bench.py) | The single bridge to the **benchy** submodule. Lists the registry, resolves selections (key/bundle/domain), fetches rows, renders corpora, and writes calibration provenance to `bench/runs/`. | yes (`list`/`bundles`/`fetch`/`corpus`) |
+| [`forge_bench.py`](forge_bench.py) | The single bridge to **benchy** (a separate project, located via `$BENCHY_DIR` / `./benchy`). Lists the registry, resolves selections (key/bundle/domain), fetches rows, renders corpora, and writes calibration provenance to `bench/runs/`. | yes (`list`/`bundles`/`fetch`/`corpus`) |
 | [`forge_ui.py`](forge_ui.py) | Single-file stdlib web dashboard (port 8060): recipe builder, build/quantize/imatrix/capture/splice actions with live per-tensor/per-layer progress, an interactive 43×256 brain-map, and a runs browser. | yes (the server) |
 | [`expert_profile_drive.py`](expert_profile_drive.py) | Research driver: measures coding-expert *concentration* via ds4 `--expert-profile` (LRU cache-hit curves over the 256-expert pool). | yes (`drive`/`parse`) |
 | [`test_forge.py`](test_forge.py) | Stdlib `unittest` suite. Covers the `.dat` parser, corpus renderer, recipe loader/validator, and UI path-traversal guards. No ds4, models, or network required. | — |
@@ -91,10 +91,11 @@ forgequant calls three ds4 artifacts (resolved under `$DS4_DIR`, default `~/ds4`
 - `ds4 --imatrix-dataset` / `ds4-server --imatrix-out` — offline and live imatrix collection.
 - `gguf-tools/mixed/splice_mixed_expert_layers_gguf.py` — the layer splicer.
 
-It also vendors **benchy** as a git submodule for benchmark calibration. forgequant
-talks to benchy **only** through its stable `benchy/api.py` contract (`API_VERSION`),
-never its internals, so a benchy refactor can't break forgequant; `benchy/api.py`
-absent → `forge_bench` falls back to the legacy fetcher automatically.
+It also uses **benchy** (a separate project, located via `$BENCHY_DIR`, else a
+`./benchy` checkout, else `~/benchy`) for benchmark calibration. forgequant talks to
+benchy **only** through its stable `api.py` contract (`API_VERSION`), never its
+internals, so a benchy refactor can't break forgequant; `api.py` absent →
+`forge_bench` falls back to the legacy fetcher automatically.
 
 `$MODELS_DIR` (default `~/ds4-models`) is the base for the `{models}` template var and
 the default location for sources, imatrices, corpora, and outputs.
@@ -123,6 +124,7 @@ as `<name>.fqstats.json`, keyed on size+mtime so stale caches regenerate.
 
 Small, reproducible, traceable things only — see [`.gitignore`](.gitignore). Weights,
 imatrices (`.dat`), GGUFs, manifests, and rendered corpora are local/large and never
-committed; calibration **provenance** (`bench/runs/*.json`) and the benchy submodule
-pin **are**. Pre-registration notes (`PREREG_*.md`) are committed and frozen — they
-prove a hypothesis was locked before measurement.
+committed; calibration **provenance** (`bench/runs/*.json`) — which records the exact
+benchmark snapshot, including the upstream dataset commit — **is**. Pre-registration
+notes (`PREREG_*.md`) are committed and frozen — they prove a hypothesis was locked
+before measurement.

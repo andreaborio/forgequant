@@ -29,4 +29,4 @@ references:
     authors:
       - family-names: Borio
         given-names: Andrea
-    notes: "Vendored as a git submodule; the source of the non-saturated benchmarks forgequant calibrates imatrices on. https://github.com/andreaborio/benchy"
+    notes: "A separate project; the source of the non-saturated benchmarks forgequant calibrates imatrices on (located via $BENCHY_DIR or a ./benchy checkout). https://github.com/andreaborio/benchy"

@@ -5,7 +5,9 @@ Worked, end-to-end recipes. They assume a configured environment:
 ```sh
 export DS4_DIR=~/ds4
 export MODELS_DIR=~/ds4-models
-git submodule update --init benchy     # for the benchmark-calibration examples
+# the benchmark-calibration examples additionally need a benchy checkout —
+# clone it beside forgequant (./benchy) or set $BENCHY_DIR:
+git clone https://github.com/andreaborio/benchy.git
 ```
 
 Every command that *builds* anything has a dry equivalent — run `show` first to see the

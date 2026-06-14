@@ -2,25 +2,23 @@
 """forge_bench — the single bridge to benchy's benchmark registry.
 
 forgequant does not ship or re-implement benchmarks. It fetches them from **benchy**
-(github.com/andreaborio/benchy), vendored here as a **git submodule** so anyone who
-clones forgequant gets the exact same benchmark source:
+(github.com/andreaborio/benchy), a separate project. Point forgequant at your benchy
+checkout — clone it beside forgequant (./benchy), at ~/benchy, or anywhere and set
+$BENCHY_DIR:
 
-    git clone --recursive https://github.com/andreaborio/forgequant.git
-    # or, in an existing clone:
-    git submodule update --init                # pull benchy in
-    git submodule update --remote benchy       # bump to benchy's latest
+    git clone https://github.com/andreaborio/benchy.git    # beside forgequant, or:
+    export BENCHY_DIR=~/path/to/benchy
 
 benchy's `fetch_benchmarks.py` is the one source of truth: a registry of real,
 non-saturated evals (MMLU-Pro, SuperGPQA, HumanEval, MBPP, MedXpertQA, MedQA, …)
 pulled live from the HuggingFace datasets-server and normalized. We import that
-module from the submodule, fetch rows on demand (cached in benchy/data, which
+module from your checkout, fetch rows on demand (cached in benchy/data, which
 benchy gitignores — licensed data is never redistributed), and render them into a
 DeepSeek-V4 calibration corpus. Because benchy is the source, the set updates as
 benchy updates.
 
 Config:
-  BENCHY_DIR   override the benchy checkout (default: the ./benchy submodule,
-               then ~/BEEP/benchy, then ~/benchy)
+  BENCHY_DIR   the benchy checkout (default: ./benchy, then ~/BEEP/benchy, then ~/benchy)
 
 Commands:
   forge_bench.py list                       the benchy registry (tier · domain · present)
@@ -68,15 +66,15 @@ def die(msg):
 
 
 def benchy_dir():
-    # the vendored submodule first, so a fresh clone Just Works; then overrides/fallbacks
+    # $BENCHY_DIR override, else a ./benchy checkout beside forgequant, else home dirs
     for cand in (os.environ.get("BENCHY_DIR"), os.path.join(HERE, "benchy"),
                  "~/BEEP/benchy", "~/benchy"):
         if cand:
             p = os.path.expanduser(cand)
             if os.path.exists(os.path.join(p, "fetch_benchmarks.py")):
                 return p
-    die("benchy not found — run `git submodule update --init`, or set BENCHY_DIR "
-        "to your benchy checkout (github.com/andreaborio/benchy)")
+    die("benchy not found — clone github.com/andreaborio/benchy beside forgequant "
+        "(./benchy), or set BENCHY_DIR to your checkout")
 
 
 def _import(d, name):

@@ -3,6 +3,6 @@ contact_links:
   - name: ds4 / DwarfStar (the quantizer & inference engine)
     url: https://github.com/antirez
     about: forgequant only orchestrates ds4. Quantizer crashes, GGUF format, or inference bugs belong upstream in ds4.
-  - name: benchy (the benchmark registry submodule)
+  - name: benchy (the benchmark registry)
     url: https://github.com/andreaborio/benchy
-    about: Benchmark fetching, the lockfile, or registry contents are maintained in benchy.
+    about: Benchmark fetching, the lockfile, or registry contents are maintained in benchy (a separate project).

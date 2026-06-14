@@ -2,7 +2,7 @@
 # Override the interpreter with `make PY=python3.12 test`.
 PY ?= python3
 
-.PHONY: help test lint check list ui submodule
+.PHONY: help test lint check list ui benchy
 
 help:           ## Show this help
 	@grep -hE '^[a-z][a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -22,5 +22,5 @@ list:           ## List the available recipes
 ui:             ## Launch the web dashboard on http://localhost:8060
 	$(PY) forge_ui.py
 
-submodule:      ## Pull / update the benchy submodule
-	git submodule update --init benchy
+benchy:         ## Clone the benchy benchmark registry to ./benchy (if missing)
+	@test -d benchy || git clone https://github.com/andreaborio/benchy.git
