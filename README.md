@@ -1,5 +1,11 @@
 # forgequant
 
+[![ci](https://github.com/andreaborio/forgequant/actions/workflows/ci.yml/badge.svg)](https://github.com/andreaborio/forgequant/actions/workflows/ci.yml)
+[![python](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/)
+[![dependencies](https://img.shields.io/badge/deps-stdlib--only-success.svg)](#install)
+[![license](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![built on](https://img.shields.io/badge/built%20on-ds4%20%2F%20DwarfStar-orange.svg)](#built-on-ds4)
+
 **Config-driven asymmetric quantization for DeepSeek-V4-Flash.**
 
 `forgequant` turns a small JSON **recipe** — per-tensor-family quant types, an
@@ -23,6 +29,17 @@ forgequant makes that recipe a file you can version, diff, and re-run — and gi
 you the tools to *see* the activation paths before you spend the bits.
 
 > Specific to **DeepSeek-V4-Flash** and ds4's quantizer — not a general GGUF tool.
+
+**Docs:** [Examples](EXAMPLES.md) · [Architecture](ARCHITECTURE.md) · [Recipe format](#recipe-format) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+
+```mermaid
+flowchart LR
+    R["recipe.json"] --> CAL["imatrix .dat<br/>(benchmark · prompts · live capture)"]
+    CAL --> B["boost layers<br/>auto:N → hot / contrast / sensitivity"]
+    R --> B
+    B --> Q["deepseek4-quantize<br/>· splice · reuse"]
+    Q --> G["model.gguf<br/>+ manifest.json"]
+```
 
 ## Install
 
@@ -119,10 +136,15 @@ an older benchy without `api.py`, forge_bench falls back to the legacy fetcher
 ## Seeing the brain paths
 
 ```sh
-python3 forgequant.py paths coder-q4boost          # per-layer/per-expert heatmap
-python3 forgequant.py paths a.dat --diff b.dat     # what does CODE light up that MEDICAL doesn't?
+python3 forgequant.py paths coder-q4boost                  # per-layer/per-expert heatmap
+python3 forgequant.py paths a.dat --diff b.dat             # symmetric: where do CODE and MEDICAL diverge?
+python3 forgequant.py paths a.dat --contrast general.dat   # directional: what does CODE add over a baseline?
+python3 forgequant.py paths a.dat --json                   # machine-readable, for scripting / the UI
 python3 forgequant.py suggest coder-q4boost --top 6 --type q4_k   # boost proposal + size cost
 ```
+
+`--diff` compares two domains symmetrically; `--contrast` is directional (domain *vs* a
+general baseline) and is the same signal `boost.mode: contrast` uses to pick layers.
 
 `paths` parses the `.dat` directly (the format packs one importance vector per
 expert per routed tensor) and shows where the workload concentrates. `suggest`
@@ -163,6 +185,8 @@ Stdlib only; same `DS4_DIR` / `MODELS_DIR` config.
   "boost": {                                    // per-layer expert upcast (optional)
     "layers": "auto:6",       // N hottest layers from the imatrix — or "37-42", or [37,40]
     "type": "q4_k",
+    "mode": "energy",         // how auto:N ranks layers: "energy" (default) | "contrast" | "sensitivity"
+    "baseline": "{models}/general-baseline.dat",  // required only when mode = "contrast"
     "families": ["w1","w2","w3"]                // optional subset
   },
   "tensor_types": {"blk.0.": "q8_0"},          // raw --tensor-type prefix overrides (optional)
@@ -186,6 +210,20 @@ omit is copied verbatim from `template`.**
 quant target type", so forgequant validates recipes up front.
 
 `{models}` expands to `$MODELS_DIR`, `{name}` to the recipe name, `~` to your home.
+
+### Boost layer selection (`boost.mode`)
+
+When `boost.layers` is `auto:N`, `mode` decides *which* N layers get upcast:
+
+| `mode` | Ranks layers by | Needs |
+|---|---|---|
+| `energy` *(default)* | activation energy — the layers the workload drives hardest | the recipe's `imatrix` |
+| `contrast` | divergence from a baseline — what this domain lights up that a general workload doesn't | `imatrix` **and** `boost.baseline` (a baseline `.dat`) |
+| `sensitivity` | Hessian-trace proxy (MoPEQ, arXiv:2509.02512) — second moment weighted by column count | the recipe's `imatrix` |
+
+Inspect the ranking before you spend the bits with `paths --contrast`/`--diff` and
+`suggest`. (`coder-q4boost` uses `energy`, `coder-contrast` uses `contrast`,
+`coder-q4boost-sens` uses `sensitivity`.)
 
 ### Where each knob acts
 
@@ -222,6 +260,16 @@ missing prior falls back to a full quantize. Needs ds4's
 | `balanced` | Q4_K gate/up · Q2_K down | bigger, higher fidelity |
 | `aggressive` | IQ2_XXS everywhere | smallest, most lossy |
 
+**Research / experimental variants** (same bit budget as `coder-q4boost`; they change
+only the *boost-layer selection signal* — see [`boost.mode`](#boost-layer-selection-boostmode)):
+
+| Recipe | Differs in |
+|---|---|
+| `coder-q4boost-v2` | capture-driven refinement of the boosted layer set |
+| `coder-contrast` | layers picked by `contrast` (CODE-vs-general divergence), not raw energy |
+| `coder-q4boost-sens` | layers picked by `sensitivity` (Hessian-trace, MoPEQ) |
+| `general-baseline` | utility recipe to build a general-domain imatrix baseline for `contrast` |
+
 ## A/B with benchy
 
 Each forgequant output is a drop-in model. Serve it and measure with
@@ -246,8 +294,13 @@ imatrix and the output — so a result is always traceable to its inputs.
 ## Tests
 
 ```sh
+make check               # compileall (syntax) + tests — what CI runs
 python3 test_forge.py    # stdlib unittest; covers the .dat parser, renderer, recipes, UI guards
 ```
+
+The suite needs no ds4, no models, and no network. CI runs it on Python 3.8–3.13
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)). To hack on forgequant, see
+[CONTRIBUTING.md](CONTRIBUTING.md); for the design, [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Built on ds4
 

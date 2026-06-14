@@ -18,17 +18,22 @@ __pycache__/
 .venv/
 venv/
 
-# OS / editor
+# OS / editor / tooling
 .DS_Store
 *.swp
+*.swo
 .idea/
 .vscode/
+.claude/settings.local.json
 
 # UI run logs (repo-root only; bench/runs/ provenance IS tracked)
 /runs/
 
-# Working docs (session notes / article drafts — local only, never committed)
+# Working docs (session notes / article drafts / held-out runbooks — local only).
+# These carry machine-specific paths and in-flight experiments; keep them out of git.
 HANDOFF.md
 HANDOFF_*.md
 RESEARCH_*.md
 substack-post*.md
+RUNBOOK_*.md
+run_heldout_local.sh
