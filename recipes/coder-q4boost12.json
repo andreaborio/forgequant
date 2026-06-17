@@ -1,0 +1,19 @@
+{
+  "name": "coder-q4boost12",
+  "description": "CODE: IQ2 + Q4_K on the 12 hottest layers (the whole high-energy band 29-42). Budget sweep vs hot6 — tests 'how many layers' rather than 'which 6'.",
+  "hf": "{models}/DeepSeek-V4-Flash-FP",
+  "template": "{models}/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix.gguf",
+  "imatrix": "{models}/coder.dat",
+  "quant": {
+    "routed_w1": "iq2_xxs",
+    "routed_w3": "iq2_xxs",
+    "routed_w2": "q2_k"
+  },
+  "boost": {
+    "layers": "auto:12",
+    "type": "q4_k"
+  },
+  "reuse": "{models}/DeepSeek-V4-Flash-coder-iq2.gguf",
+  "overwrite": true,
+  "_note": "auto:12 resolves to [29,30,31,32,34,35,36,37,38,39,41,42] on coder.dat (energy and sensitivity agree at 12). ~+21.9 GB vs the iq2 base. reuse from coder-iq2 regenerates only the 12 boosted layers."
+}

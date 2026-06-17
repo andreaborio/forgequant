@@ -1,0 +1,19 @@
+{
+  "name": "coder-q4boost2",
+  "description": "CODE budget-knee: Q4_K on the 2 hottest layer(s). Maps how few hot-band layers capture the gain.",
+  "hf": "{models}/DeepSeek-V4-Flash-FP",
+  "template": "{models}/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix.gguf",
+  "imatrix": "{models}/coder.dat",
+  "quant": {
+    "routed_w1": "iq2_xxs",
+    "routed_w3": "iq2_xxs",
+    "routed_w2": "q2_k"
+  },
+  "boost": {
+    "layers": "auto:2",
+    "type": "q4_k"
+  },
+  "reuse": "{models}/DeepSeek-V4-Flash-coder-iq2.gguf",
+  "overwrite": true,
+  "_note": "auto:2 = top-2 energy layers from coder.dat. Uniform-Q4 per boosted layer = a kernel-supported combo. reuse from coder-iq2 regenerates only the 2 boosted layer(s)."
+}

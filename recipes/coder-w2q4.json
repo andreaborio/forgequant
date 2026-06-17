@@ -1,0 +1,15 @@
+{
+  "name": "coder-w2q4",
+  "description": "CODE: down-projection (w2) at Q4_K on ALL layers, gate/up (w1/w3) at IQ2_XXS. Tests the research finding that down_proj is the sensitive FFN matrix — spend the bits on the family, not on a few whole layers.",
+  "hf": "{models}/DeepSeek-V4-Flash-FP",
+  "template": "{models}/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix.gguf",
+  "imatrix": "{models}/coder.dat",
+  "quant": {
+    "routed_w1": "iq2_xxs",
+    "routed_w3": "iq2_xxs",
+    "routed_w2": "q4_k"
+  },
+  "reuse": "{models}/DeepSeek-V4-Flash-coder-iq2.gguf",
+  "overwrite": true,
+  "_note": "No per-layer boost: a family-level reallocation. reuse from coder-iq2 copies w1/w3 + attention/shared/output (byte-identical) and regenerates only the 43 w2 (down) tensors q2_k->q4_k. Contrast with `balanced` which boosts gate/up instead — the literature (QuantMoE-Bench) says down_proj is the sensitive one."
+}
