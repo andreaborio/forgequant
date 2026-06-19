@@ -1,0 +1,16 @@
+{
+  "name": "mixed-local-iq2",
+  "description": "Benchmark-disjoint local-work prompt-side imatrix: asymmetric IQ2 calibrated from local code/docs, not coding benchmarks",
+  "hf": "{models}/DeepSeek-V4-Flash-FP",
+  "template": "{models}/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix.gguf",
+  "imatrix": "{models}/mixed_local_prompt.dat",
+  "corpus": "{models}/mixed_local_corpus.txt",
+  "imatrix_max_tokens": 120000,
+  "imatrix_cache": "40GB",
+  "quant": {
+    "routed_w1": "iq2_xxs",
+    "routed_w3": "iq2_xxs",
+    "routed_w2": "q2_k"
+  },
+  "_note": "Replacement for benchmark-derived coder.dat. Build the corpus first with `python3 build_mixed_local_corpus.py`; then collect `mixed_local_prompt.dat` with `forgequant.py imatrix mixed-local-iq2`. Caveat: this maps prompt-side prefill with think/nothink formatting; it is not a live decode/reasoning trajectory map. This can support local-work optimization claims only after held-out transfer and, for thinking claims, a live-capture imatrix."
+}

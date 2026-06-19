@@ -1,0 +1,19 @@
+{
+  "name": "live-knee4-donor",
+  "description": "Temporary donor: live-reasoning-long calibrated Q4_K on the 4-layer knee, used only for splicing into the plain 2-bit baseline",
+  "hf": "{models}/DeepSeek-V4-Flash-FP",
+  "template": "{models}/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix.gguf",
+  "imatrix": "{models}/mixed_local_live_reasoning_long.dat",
+  "quant": {
+    "routed_w1": "iq2_xxs",
+    "routed_w3": "iq2_xxs",
+    "routed_w2": "q2_k"
+  },
+  "boost": {
+    "layers": [30, 34, 36, 37],
+    "type": "q4_k"
+  },
+  "out": "{models}/DeepSeek-V4-Flash-live-knee4-donor.gguf",
+  "overwrite": true,
+  "_note": "Not a final test arm. Build this donor, then splice layers [30,34,36,37] into the original plain 2-bit GGUF so all non-selected tensors stay byte-identical to the baseline."
+}

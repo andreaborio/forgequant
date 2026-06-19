@@ -1,0 +1,17 @@
+{
+  "name": "plain-live-knee1-30-splice",
+  "description": "Single-layer clean test arm: original plain 2-bit baseline plus full Q4_K routed experts on live-thinking layer 30",
+  "template": "{models}/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix.gguf",
+  "imatrix": "{models}/mixed_local_live_reasoning_long.dat",
+  "splice": {
+    "base": "{models}/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix.gguf",
+    "donor": "{models}/DeepSeek-V4-Flash-plain-live-knee2-3034-splice.gguf",
+    "layers": [
+      30
+    ],
+    "out": "{models}/DeepSeek-V4-Flash-plain-live-knee1-30-splice.gguf",
+    "force": true
+  },
+  "overwrite": true,
+  "_note": "Uses knee2 as donor, but copies only the complete routed expert family triplet for layer 30. Tests whether the hottest live-reasoning layer alone is a better quality-per-GB point than [30,34]."
+}

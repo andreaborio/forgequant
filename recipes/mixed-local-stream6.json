@@ -1,0 +1,19 @@
+{
+  "name": "mixed-local-stream6",
+  "description": "Benchmark-disjoint frontier: cache-aware 6-layer Q4_K boost from live-thinking imatrix",
+  "hf": "{models}/DeepSeek-V4-Flash-FP",
+  "template": "{models}/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix.gguf",
+  "imatrix": "{models}/mixed_local_prompt.dat",
+  "quant": {
+    "routed_w1": "iq2_xxs",
+    "routed_w3": "iq2_xxs",
+    "routed_w2": "q2_k"
+  },
+  "boost": {
+    "layers": [26, 30, 34, 36, 37, 39],
+    "type": "q4_k"
+  },
+  "reuse": "{models}/DeepSeek-V4-Flash-mixed-local-iq2.gguf",
+  "overwrite": true,
+  "_note": "Layer set frozen from mixed_local_live_reasoning.dat plus the cache-32 streaming allocator. This tests whether replacing raw-hot layer 42 with cheaper/cache-favorable layer 26 improves quality per streamed byte."
+}

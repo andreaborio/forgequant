@@ -295,6 +295,9 @@ def splice_cmd(r):
         MODELS_DIR, f"DeepSeek-V4-Flash-{r['name']}-splice.gguf")
     cmd = [sys.executable, SPLICER, "--base", base, "--donor", donor,
            "--q4-layers", ",".join(str(l) for l in layers), "--out", out]
+    if s.get("families"):
+        fams = ",".join(str(f) for f in s["families"]) if isinstance(s["families"], list) else str(s["families"])
+        cmd += ["--families", fams]
     if s.get("force") or r.get("overwrite"): cmd += ["--force"]
     return cmd, out, layers
 
@@ -388,17 +391,19 @@ def cmd_show(a, _x):
     print(json.dumps(r, indent=2))
     # 'auto:N' boost/splice can't resolve until the imatrix exists; show a placeholder
     # rather than dying, so `show` works before `imatrix`/`capture` has been run.
-    try:
-        print("\n# quantize command:\n" + " ".join(quant_cmd(r)))
-        if r.get("boost"):
-            ov = boost_overrides(r)
-            layers = sorted(set(int(p.split(".")[1]) for p, _ in ov))
-            print(f"\n# boost: layers {layers} -> {r['boost']['type']} "
-                  f"({len(ov)} tensor overrides)")
-    except SystemExit as e:
-        print(f"\n# quantize command: (unresolved — {e})")
-        print(f"# boost {r['boost']['layers']} -> {r['boost']['type']} "
-              f"(layers resolved at forge time, once the imatrix exists)")
+    if r.get("hf") or r.get("boost") or r.get("quant") or r.get("tensor_types"):
+        try:
+            print("\n# quantize command:\n" + " ".join(quant_cmd(r)))
+            if r.get("boost"):
+                ov = boost_overrides(r)
+                layers = sorted(set(int(p.split(".")[1]) for p, _ in ov))
+                print(f"\n# boost: layers {layers} -> {r['boost']['type']} "
+                      f"({len(ov)} tensor overrides)")
+        except SystemExit as e:
+            print(f"\n# quantize command: (unresolved — {e})")
+            if r.get("boost"):
+                print(f"# boost {r['boost']['layers']} -> {r['boost']['type']} "
+                      f"(layers resolved at forge time, once the imatrix exists)")
     if r.get("corpus") or r.get("bench"):
         try:
             print("\n# imatrix command:\n" + " ".join(imatrix_cmd(r)))
@@ -419,12 +424,20 @@ def cmd_verify(a, _x):
         mark = "ok " if cond else ("WARN" if warn else "FAIL")
         if not cond and not warn: ok = False
         print(f"  [{mark}] {msg}")
-    chk(os.path.exists(QUANTIZE), f"quantizer: {QUANTIZE}")
-    chk(bool(r.get("hf")) and os.path.exists(os.path.join(r.get("hf") or "", "model.safetensors.index.json")),
-        f"hf source: {r.get('hf')}")
+    quant_needed = bool(r.get("hf") or r.get("quant") or r.get("boost") or r.get("tensor_types"))
+    splice_only = bool(r.get("splice")) and not quant_needed
+    if splice_only:
+        chk(os.path.exists(SPLICER), f"splicer: {SPLICER}")
+        chk(True, "hf source: not needed for splice-only recipe")
+    else:
+        chk(os.path.exists(QUANTIZE), f"quantizer: {QUANTIZE}")
+        chk(bool(r.get("hf")) and os.path.exists(os.path.join(r.get("hf") or "", "model.safetensors.index.json")),
+            f"hf source: {r.get('hf')}")
     chk(bool(r.get("template")) and os.path.exists(r.get("template") or ""), f"template: {r.get('template')}")
+    imatrix_exists = False
     if r.get("imatrix"):
         if os.path.exists(r["imatrix"]):
+            imatrix_exists = True
             try:
                 stats = forge_imatrix.cached_stats(r["imatrix"])
                 chk(True, f"imatrix: {r['imatrix']} ({stats['n_layers']} layers x "
@@ -432,11 +445,14 @@ def cmd_verify(a, _x):
             except Exception as e:
                 chk(False, f"imatrix unreadable: {e}")
         else:
-            chk(bool(r.get("corpus")), f"imatrix missing: {r['imatrix']} "
-                f"({'will be built from corpus' if r.get('corpus') else 'and no corpus set'})",
-                warn=bool(r.get("corpus")))
+            can_make = bool(r.get("corpus"))
+            capture_only = bool(r.get("capture_only"))
+            msg = "will be built from corpus" if can_make else (
+                "will be captured live" if capture_only else "and no corpus set")
+            chk(can_make or capture_only, f"imatrix missing: {r['imatrix']} ({msg})",
+                warn=can_make or capture_only)
     if r.get("corpus"):
-        chk(os.path.exists(r["corpus"]), f"corpus: {r['corpus']}")
+        chk(os.path.exists(r["corpus"]), f"corpus: {r['corpus']}", warn=imatrix_exists)
     boost_ok = True
     if r.get("boost"):
         try:
@@ -446,6 +462,16 @@ def cmd_verify(a, _x):
             boost_ok = False
             chk(bool(r.get("corpus") or r.get("bench")), f"boost: {e}",
                 warn=bool(r.get("corpus") or r.get("bench")))
+    if r.get("splice"):
+        try:
+            cmd, _out, layers = splice_cmd(r)
+            base = cmd[cmd.index("--base") + 1]
+            donor = cmd[cmd.index("--donor") + 1]
+            chk(os.path.exists(base), f"splice base: {base}")
+            chk(os.path.exists(donor), f"splice donor: {donor}")
+            chk(True, f"splice: layers {layers}")
+        except (Exception, SystemExit) as e:
+            chk(False, f"splice: {e}")
     if boost_ok and os.path.exists(QUANTIZE) and r.get("hf") and r.get("template") \
             and os.path.exists(r.get("template") or ""):
         try:

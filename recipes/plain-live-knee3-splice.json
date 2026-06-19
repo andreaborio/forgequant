@@ -1,0 +1,15 @@
+{
+  "name": "plain-live-knee3-splice",
+  "description": "Smaller clean test arm: original plain 2-bit baseline plus Q4_K routed experts on the live-thinking three-layer knee",
+  "template": "{models}/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix.gguf",
+  "imatrix": "{models}/mixed_local_live_reasoning_long.dat",
+  "splice": {
+    "base": "{models}/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix.gguf",
+    "donor": "{models}/DeepSeek-V4-Flash-plain-live-knee4-splice.gguf",
+    "layers": [30, 34, 37],
+    "out": "{models}/DeepSeek-V4-Flash-plain-live-knee3-splice.gguf",
+    "force": true
+  },
+  "overwrite": true,
+  "_note": "Uses the knee4 splice as a Q4 donor, but copies only [30,34,37] into the original plain 2-bit baseline. Tests whether dropping layer 36 improves the quality-per-GB frontier."
+}

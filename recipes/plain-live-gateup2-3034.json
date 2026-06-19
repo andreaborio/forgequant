@@ -1,0 +1,22 @@
+{
+  "name": "plain-live-gateup2-3034",
+  "description": "Family-selective test arm: Q4_K on gate and up routed experts for live-thinking layers 30 and 34, keeping down-projection 2-bit",
+  "template": "{models}/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix.gguf",
+  "imatrix": "{models}/mixed_local_live_reasoning_long.dat",
+  "splice": {
+    "base": "{models}/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix.gguf",
+    "donor": "{models}/DeepSeek-V4-Flash-plain-live-knee2-3034-splice.gguf",
+    "layers": [
+      30,
+      34
+    ],
+    "families": [
+      "w1",
+      "w3"
+    ],
+    "out": "{models}/DeepSeek-V4-Flash-plain-live-gateup2-3034.gguf",
+    "force": true
+  },
+  "overwrite": true,
+  "_note": "Uses knee2 as donor, but copies only gate/up expert tensors for layers [30,34]. This is runtime-compatible because DS4 requires gate and up experts to use the same quant type within a layer."
+}

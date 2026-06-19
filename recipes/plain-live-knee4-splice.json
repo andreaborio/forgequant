@@ -1,0 +1,15 @@
+{
+  "name": "plain-live-knee4-splice",
+  "description": "Clean test arm: original plain 2-bit baseline plus Q4_K routed experts on the live-thinking four-layer knee",
+  "template": "{models}/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix.gguf",
+  "imatrix": "{models}/mixed_local_live_reasoning_long.dat",
+  "splice": {
+    "base": "{models}/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix.gguf",
+    "donor": "{models}/DeepSeek-V4-Flash-live-knee4-donor.gguf",
+    "layers": [30, 34, 36, 37],
+    "out": "{models}/DeepSeek-V4-Flash-plain-live-knee4-splice.gguf",
+    "force": true
+  },
+  "overwrite": true,
+  "_note": "Final clean arm for performance-per-weight testing. The base is the original plain 2-bit GGUF; only selected routed expert tensors are copied from the temporary donor."
+}

@@ -1,0 +1,17 @@
+{
+  "name": "mixed-local-live-reasoning",
+  "description": "Live decode imatrix from benchmark-disjoint local prompts in thinking mode",
+  "hf": "{models}/DeepSeek-V4-Flash-FP",
+  "template": "{models}/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix.gguf",
+  "imatrix": "{models}/mixed_local_live_reasoning.dat",
+  "capture_only": true,
+  "imatrix_cache": "30GB",
+  "imatrix_every": 4,
+  "imatrix_min_requests": 2,
+  "quant": {
+    "routed_w1": "iq2_xxs",
+    "routed_w3": "iq2_xxs",
+    "routed_w2": "q2_k"
+  },
+  "_note": "Live-capture companion to mixed-local-iq2. Use `forgequant.py capture mixed-local-live-reasoning --port <port>` and drive local non-benchmark prompts with `drive_live_reasoning.py`. This captures decode/generation routing, unlike mixed_local_prompt.dat which is prompt-side prefill."
+}

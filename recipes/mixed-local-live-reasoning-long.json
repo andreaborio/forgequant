@@ -1,0 +1,17 @@
+{
+  "name": "mixed-local-live-reasoning-long",
+  "description": "Longer live decode imatrix from benchmark-disjoint local prompts in thinking mode",
+  "hf": "{models}/DeepSeek-V4-Flash-FP",
+  "template": "{models}/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix.gguf",
+  "imatrix": "{models}/mixed_local_live_reasoning_long.dat",
+  "capture_only": true,
+  "imatrix_cache": "30GB",
+  "imatrix_every": 4,
+  "imatrix_min_requests": 2,
+  "quant": {
+    "routed_w1": "iq2_xxs",
+    "routed_w3": "iq2_xxs",
+    "routed_w2": "q2_k"
+  },
+  "_note": "Non-destructive long companion to mixed-local-live-reasoning. First run target: 24 local prompts x 512 max tokens, thinking mode. Purpose: capture more decode-side reasoning and possible </think>/final-answer routing without touching the prior short capture."
+}
